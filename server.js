@@ -37,7 +37,7 @@ small{color:#555}
 <h1>Render connection test</h1>
 <p>HTTPS page loaded successfully. Use the button to test a secure WebSocket connection.</p>
 <p><button id="connect">Connect WebSocket</button> <button id="close" disabled>Close</button></p>
-<p><input id="message" value="hello from Beeline" aria-label="Message"> <button id="send" disabled>Send</button></p>
+<p><input id="message" value="hello from Berlin" aria-label="Message"> <button id="send" disabled>Send</button></p>
 <h2>Results</h2>
 <pre id="log">Page loaded: ${new Date().toISOString()}</pre>
 <p><small>Endpoints: <code>/health</code> and <code>/ws</code>. This is an echo test only; it does not proxy traffic.</small></p>
@@ -48,29 +48,30 @@ const closeBtn = document.getElementById("close");
 const sendBtn = document.getElementById("send");
 let socket;
 function log(message) {
-  logEl.textContent += "\n" + new Date().toISOString() + " — " + message;
+  logEl.textContent += String.fromCharCode(10) + new Date().toISOString() + " — " + message;
 }
-connectBtn.onclick = () => {
+connectBtn.addEventListener("click", () => {
+  log("Connect button clicked");
   if (socket && socket.readyState === WebSocket.OPEN) return;
   const scheme = location.protocol === "https:" ? "wss:" : "ws:";
   socket = new WebSocket(scheme + "//" + location.host + "/ws");
   socket.onopen = () => { log("WebSocket OPEN"); sendBtn.disabled = false; closeBtn.disabled = false; };
   socket.onmessage = (event) => log("Received: " + event.data);
-  socket.onerror = () => log("WebSocket ERROR");
+  socket.onerror = () => log("WebSocket ERROR (see browser console for details)");
   socket.onclose = (event) => {
     log("WebSocket CLOSED (code " + event.code + ", reason: " + (event.reason || "none") + ")");
     sendBtn.disabled = true; closeBtn.disabled = true;
   };
   log("Connecting…");
-};
-sendBtn.onclick = () => {
+});
+sendBtn.addEventListener("click", () => {
   if (socket && socket.readyState === WebSocket.OPEN) {
     const value = document.getElementById("message").value;
     socket.send(value);
     log("Sent: " + value);
   }
-};
-closeBtn.onclick = () => socket && socket.close(1000, "manual close");
+});
+closeBtn.addEventListener("click", () => socket && socket.close(1000, "manual close"));
 </script>
 </body>
 </html>`);
